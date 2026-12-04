@@ -1,6 +1,6 @@
 services:
   actual_server:
-    image: docker.io/actualbudget/actual-server:26.11.0
+    image: docker.io/actualbudget/actual-server:26.12.0
     ports:
       - '5006:5006'
     volumes:
@@ -31,7 +31,7 @@ services:
   # Production-ready configuration with secrets management
 
   actual-mcp-server:
-    image: ghcr.io/agigante80/actual-mcp-server:0.40.1
+    image: ghcr.io/agigante80/actual-mcp-server:0.42.1
     container_name: actual-mcp
     restart: unless-stopped
     ports:
