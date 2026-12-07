@@ -1,6 +1,6 @@
 services:
     open-archiver:
-        image: logiclabshq/open-archiver:v0.6.2
+        image: logiclabshq/open-archiver:v0.7.0
         container_name: open-archiver
         restart: unless-stopped
         ports:
@@ -42,7 +42,7 @@ services:
             - open-archiver-net
 
     meilisearch:
-        image: getmeili/meilisearch:v1.58.0
+        image: getmeili/meilisearch:v1.59.0
         container_name: open-archiver-meilisearch
         restart: unless-stopped
         environment:
