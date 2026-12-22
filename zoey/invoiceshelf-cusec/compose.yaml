@@ -18,7 +18,7 @@ services:
     restart: unless-stopped
 
   webapp:
-    image: invoiceshelf/invoiceshelf:nightly@sha256:599dc6aa9d7303c9ae0d099397817c7f6002cd6f7af099bc90511d5eae4e9cd2
+    image: invoiceshelf/invoiceshelf:nightly@sha256:d5675a24dba1ebf43ae4cdccb964d5d7599af5601feb96b7acea874dbfdd753f
     container_name: invoiceshelf-variant-pgsql
     environment:
       - APP_NAME=InvoiceShelf
