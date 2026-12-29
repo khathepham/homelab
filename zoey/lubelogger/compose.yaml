@@ -12,3 +12,9 @@ services:
     env_file:
       - path: ${INFISICAL_ENV_FILE:-.env}
         required: false
+    healthcheck:
+      test: curl -f http://localhost:8080/ || exit 1
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
