@@ -14,3 +14,9 @@ services:
     ports:
       - 5984:5984
     restart: unless-stopped
+    healthcheck:
+      test: curl -f http://localhost:5984/_up || exit 1
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
