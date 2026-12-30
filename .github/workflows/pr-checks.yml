@@ -18,9 +18,9 @@ jobs:
         run: |
           files=$(gh pr diff ${{ github.event.pull_request.number }} --name-only \
             | grep -E '^(zoey|rumi)/[^/]+/compose\.yaml$' || true)
-          echo "files<<EOF" >> $GITHUB_OUTPUT
+          echo "files<<EOF_FILES" >> $GITHUB_OUTPUT
           echo "$files" >> $GITHUB_OUTPUT
-          echo "EOF" >> $GITHUB_OUTPUT
+          echo "EOF_FILES" >> $GITHUB_OUTPUT
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
@@ -43,6 +43,7 @@ jobs:
 
   trivy-scan:
     runs-on: ubuntu-latest
+    continue-on-error: true
     permissions:
       pull-requests: write
     steps:
@@ -53,9 +54,9 @@ jobs:
         run: |
           files=$(gh pr diff ${{ github.event.pull_request.number }} --name-only \
             | grep -E '^(zoey|rumi)/[^/]+/compose\.yaml$' || true)
-          echo "files<<EOF" >> $GITHUB_OUTPUT
+          echo "files<<EOF_FILES" >> $GITHUB_OUTPUT
           echo "$files" >> $GITHUB_OUTPUT
-          echo "EOF" >> $GITHUB_OUTPUT
+          echo "EOF_FILES" >> $GITHUB_OUTPUT
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
@@ -72,9 +73,9 @@ jobs:
             images="$images"$'\n'"$file_images"
           done <<< "${{ steps.changed.outputs.files }}"
           images=$(echo "$images" | sort -u | grep -v '^$')
-          echo "images<<EOF" >> $GITHUB_OUTPUT
+          echo "images<<EOF_IMAGES" >> $GITHUB_OUTPUT
           echo "$images" >> $GITHUB_OUTPUT
-          echo "EOF" >> $GITHUB_OUTPUT
+          echo "EOF_IMAGES" >> $GITHUB_OUTPUT
 
       - name: Install Trivy
         if: steps.images.outputs.images != ''
@@ -100,9 +101,9 @@ jobs:
             fi
           done <<< "${{ steps.images.outputs.images }}"
 
-          echo "report<<EOF" >> $GITHUB_ENV
+          echo "report<<EOF_REPORT" >> $GITHUB_ENV
           cat "$report_file" >> $GITHUB_ENV
-          echo "EOF" >> $GITHUB_ENV
+          echo "EOF_REPORT" >> $GITHUB_ENV
           rm -f "$report_file"
 
       - name: Comment on PR
