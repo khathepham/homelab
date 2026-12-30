@@ -1,0 +1,130 @@
+name: PR Checks
+
+on:
+  pull_request:
+    paths:
+      - 'zoey/**/compose.yaml'
+      - 'rumi/**/compose.yaml'
+
+jobs:
+
+  validate-compose:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Find changed compose files
+        id: changed
+        run: |
+          files=$(gh pr diff ${{ github.event.pull_request.number }} --name-only \
+            | grep -E '^(zoey|rumi)/[^/]+/compose\.yaml$' || true)
+          echo "files<<EOF" >> $GITHUB_OUTPUT
+          echo "$files" >> $GITHUB_OUTPUT
+          echo "EOF" >> $GITHUB_OUTPUT
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Validate compose files
+        if: steps.changed.outputs.files != ''
+        run: |
+          failed=0
+          while IFS= read -r file; do
+            [ -z "$file" ] && continue
+            echo "::group::Validating $file"
+            if docker compose -f "$file" config -q 2>&1; then
+              echo "OK"
+            else
+              echo "::error file=$file::Invalid compose file"
+              failed=1
+            fi
+            echo "::endgroup::"
+          done <<< "${{ steps.changed.outputs.files }}"
+          exit $failed
+
+  trivy-scan:
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Find changed compose files
+        id: changed
+        run: |
+          files=$(gh pr diff ${{ github.event.pull_request.number }} --name-only \
+            | grep -E '^(zoey|rumi)/[^/]+/compose\.yaml$' || true)
+          echo "files<<EOF" >> $GITHUB_OUTPUT
+          echo "$files" >> $GITHUB_OUTPUT
+          echo "EOF" >> $GITHUB_OUTPUT
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Extract images from changed compose files
+        if: steps.changed.outputs.files != ''
+        id: images
+        run: |
+          images=""
+          while IFS= read -r file; do
+            [ -z "$file" ] && continue
+            # Extract image references, strip quotes and inline comments
+            file_images=$(grep -oP '^\s*image:\s*\K\S+' "$file" \
+              | sed "s/^['\"]//; s/['\"]$//" || true)
+            images="$images"$'\n'"$file_images"
+          done <<< "${{ steps.changed.outputs.files }}"
+          images=$(echo "$images" | sort -u | grep -v '^$')
+          echo "images<<EOF" >> $GITHUB_OUTPUT
+          echo "$images" >> $GITHUB_OUTPUT
+          echo "EOF" >> $GITHUB_OUTPUT
+
+      - name: Install Trivy
+        if: steps.images.outputs.images != ''
+        uses: aquasecurity/trivy-action/setup@v0.32.0
+
+      - name: Scan images
+        if: steps.images.outputs.images != ''
+        run: |
+          report=""
+          while IFS= read -r image; do
+            [ -z "$image" ] && continue
+            echo "::group::Scanning $image"
+            result=$(trivy image --severity HIGH,CRITICAL --format table "$image" 2>&1) || true
+            echo "$result"
+            echo "::endgroup::"
+
+            vuln_count=$(echo "$result" | grep -c "Total:" || true)
+            if [ "$vuln_count" -gt 0 ]; then
+              summary=$(echo "$result" | grep "Total:" | head -5)
+              report="$report
+<details>
+<summary>🔍 <code>$image</code></summary>
+
+\`\`\`
+$summary
+\`\`\`
+
+</details>
+"
+            else
+              report="$report
+- ✅ \`$image\` — no HIGH/CRITICAL vulnerabilities
+"
+            fi
+          done <<< "${{ steps.images.outputs.images }}"
+
+          echo "report<<EOF" >> $GITHUB_ENV
+          echo "$report" >> $GITHUB_ENV
+          echo "EOF" >> $GITHUB_ENV
+
+      - name: Comment on PR
+        if: steps.images.outputs.images != ''
+        uses: marocchino/sticky-pull-request-comment@v2
+        with:
+          header: trivy-scan
+          message: |
+            ## 🛡️ Trivy Security Scan
+
+            Scanned images from changed compose files (HIGH/CRITICAL only):
+
+            ${{ env.report }}
+
+            > ℹ️ Informational only — does not block merge.
