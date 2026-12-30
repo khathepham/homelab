@@ -78,7 +78,7 @@ jobs:
 
       - name: Install Trivy
         if: steps.images.outputs.images != ''
-        uses: aquasecurity/setup-trivy@v0.2.0
+        uses: aquasecurity/setup-trivy@v0.3.1
 
       - name: Scan images
         if: steps.images.outputs.images != ''
