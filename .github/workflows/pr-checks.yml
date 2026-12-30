@@ -117,7 +117,7 @@ $summary
 
       - name: Comment on PR
         if: steps.images.outputs.images != ''
-        uses: marocchino/sticky-pull-request-comment@v2
+        uses: marocchino/sticky-pull-request-comment@v4.0.2
         with:
           header: trivy-scan
           message: |
