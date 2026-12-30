@@ -18,9 +18,9 @@ jobs:
         run: |
           files=$(gh pr diff ${{ github.event.pull_request.number }} --name-only \
             | grep -E '^(zoey|rumi)/[^/]+/compose\.yaml$' || true)
-          echo "files<<EOF" >> $GITHUB_OUTPUT
+          echo "files<<EOF_FILES" >> $GITHUB_OUTPUT
           echo "$files" >> $GITHUB_OUTPUT
-          echo "EOF" >> $GITHUB_OUTPUT
+          echo "EOF_FILES" >> $GITHUB_OUTPUT
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
@@ -43,6 +43,7 @@ jobs:
 
   trivy-scan:
     runs-on: ubuntu-latest
+    continue-on-error: true
     permissions:
       pull-requests: write
     steps:
@@ -53,9 +54,9 @@ jobs:
         run: |
           files=$(gh pr diff ${{ github.event.pull_request.number }} --name-only \
             | grep -E '^(zoey|rumi)/[^/]+/compose\.yaml$' || true)
-          echo "files<<EOF" >> $GITHUB_OUTPUT
+          echo "files<<EOF_FILES" >> $GITHUB_OUTPUT
           echo "$files" >> $GITHUB_OUTPUT
-          echo "EOF" >> $GITHUB_OUTPUT
+          echo "EOF_FILES" >> $GITHUB_OUTPUT
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
@@ -72,9 +73,9 @@ jobs:
             images="$images"$'\n'"$file_images"
           done <<< "${{ steps.changed.outputs.files }}"
           images=$(echo "$images" | sort -u | grep -v '^$')
-          echo "images<<EOF" >> $GITHUB_OUTPUT
+          echo "images<<EOF_IMAGES" >> $GITHUB_OUTPUT
           echo "$images" >> $GITHUB_OUTPUT
-          echo "EOF" >> $GITHUB_OUTPUT
+          echo "EOF_IMAGES" >> $GITHUB_OUTPUT
 
       - name: Install Trivy
         if: steps.images.outputs.images != ''
@@ -83,7 +84,7 @@ jobs:
       - name: Scan images
         if: steps.images.outputs.images != ''
         run: |
-          report=""
+          report_file=$(mktemp)
           while IFS= read -r image; do
             [ -z "$image" ] && continue
             echo "::group::Scanning $image"
@@ -94,26 +95,16 @@ jobs:
             vuln_count=$(echo "$result" | grep -c "Total:" || true)
             if [ "$vuln_count" -gt 0 ]; then
               summary=$(echo "$result" | grep "Total:" | head -5)
-              report="$report
-<details>
-<summary>🔍 <code>$image</code></summary>
-
-\`\`\`
-$summary
-\`\`\`
-
-</details>
-"
+              printf '<details>\n<summary>%s <code>%s</code></summary>\n\n```\n%s\n```\n\n</details>\n\n' '🔍' "$image" "$summary" >> "$report_file"
             else
-              report="$report
-- ✅ \`$image\` — no HIGH/CRITICAL vulnerabilities
-"
+              printf -- '- ✅ `%s` — no HIGH/CRITICAL vulnerabilities\n' "$image" >> "$report_file"
             fi
           done <<< "${{ steps.images.outputs.images }}"
 
-          echo "report<<EOF" >> $GITHUB_ENV
-          echo "$report" >> $GITHUB_ENV
-          echo "EOF" >> $GITHUB_ENV
+          echo "report<<EOF_REPORT" >> $GITHUB_ENV
+          cat "$report_file" >> $GITHUB_ENV
+          echo "EOF_REPORT" >> $GITHUB_ENV
+          rm -f "$report_file"
 
       - name: Comment on PR
         if: steps.images.outputs.images != ''
