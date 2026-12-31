@@ -13,6 +13,7 @@ services:
     networks:
       - proxy
     environment:
+      DOCKER_API_VERSION: "1.45"
       PORKBUN_SECRET_API_KEY: ${PORKBUN_SECRET_API_KEY}
       PORKBUN_API_KEY: ${PORKBUN_API_KEY}
     volumes:
