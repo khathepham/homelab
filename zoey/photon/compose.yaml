@@ -14,7 +14,7 @@ services:
       - /omv/docker-volumes/photon-data:/photon/data
     restart: unless-stopped
     healthcheck:
-      test: curl -f http://localhost:2322/api?q=test || exit 1
+      test: ["CMD-SHELL", "wget -qO- http://localhost:2322/api?q=test || exit 1"]
       interval: 30s
       timeout: 5s
       retries: 3

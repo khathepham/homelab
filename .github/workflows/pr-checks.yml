@@ -18,8 +18,14 @@ jobs:
         run: |
           files=$(gh pr diff ${{ github.event.pull_request.number }} --name-only \
             | grep -E '^(zoey|rumi)/[^/]+/compose\.yaml$' || true)
+          existing=""
+          while IFS= read -r f; do
+            [ -z "$f" ] && continue
+            [ -f "$f" ] && existing="$existing"$'\n'"$f"
+          done <<< "$files"
+          existing=$(echo "$existing" | sed '/^$/d')
           echo "files<<EOF_FILES" >> $GITHUB_OUTPUT
-          echo "$files" >> $GITHUB_OUTPUT
+          echo "$existing" >> $GITHUB_OUTPUT
           echo "EOF_FILES" >> $GITHUB_OUTPUT
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -54,8 +60,14 @@ jobs:
         run: |
           files=$(gh pr diff ${{ github.event.pull_request.number }} --name-only \
             | grep -E '^(zoey|rumi)/[^/]+/compose\.yaml$' || true)
+          existing=""
+          while IFS= read -r f; do
+            [ -z "$f" ] && continue
+            [ -f "$f" ] && existing="$existing"$'\n'"$f"
+          done <<< "$files"
+          existing=$(echo "$existing" | sed '/^$/d')
           echo "files<<EOF_FILES" >> $GITHUB_OUTPUT
-          echo "$files" >> $GITHUB_OUTPUT
+          echo "$existing" >> $GITHUB_OUTPUT
           echo "EOF_FILES" >> $GITHUB_OUTPUT
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
