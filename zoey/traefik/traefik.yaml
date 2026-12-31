@@ -35,7 +35,8 @@ certificatesResolvers:
       storage: /letsencrypt/acme.json
       dnsChallenge:
         provider: porkbun
-        delayBeforeCheck: 30
+        propagation:
+          delayBeforeChecks: 30
         resolvers:
           - "1.1.1.1:53"
           - "8.8.8.8:53"
