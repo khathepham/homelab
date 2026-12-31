@@ -1,17 +1,27 @@
+networks:
+  proxy:
+    external: true
+
 services:
-    photon:
-        image: rtuszik/photon-docker:2.5.0
-        env_file:
-          - path: ${INFISICAL_ENV_FILE:-.env}
-            required: false
-        volumes:
-            - /omv/docker-volumes/photon-data:/photon/data
-        restart: unless-stopped
-        ports:
-            - "2322:2322"
-        healthcheck:
-            test: curl -f http://localhost:2322/api?q=test || exit 1
-            interval: 30s
-            timeout: 5s
-            retries: 3
-            start_period: 60s
+  photon:
+    image: rtuszik/photon-docker:2.5.0
+    env_file:
+      - path: ${INFISICAL_ENV_FILE:-.env}
+        required: false
+    networks:
+      - proxy
+    volumes:
+      - /omv/docker-volumes/photon-data:/photon/data
+    restart: unless-stopped
+    healthcheck:
+      test: curl -f http://localhost:2322/api?q=test || exit 1
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.photon.rule=Host(`photonapi.khathepham.com`)"
+      - "traefik.http.routers.photon.entrypoints=websecure"
+      - "traefik.http.routers.photon.tls.certresolver=letsencrypt"
+      - "traefik.http.services.photon.loadbalancer.server.port=2322"

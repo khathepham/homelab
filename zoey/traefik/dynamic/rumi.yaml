@@ -1,0 +1,80 @@
+http:
+  routers:
+    jellyfin:
+      rule: "Host(`jellyfin.khathepham.com`)"
+      entryPoints:
+        - websecure
+      service: jellyfin
+      tls:
+        certResolver: letsencrypt
+
+    radarr:
+      rule: "Host(`radarr.khathepham.com`)"
+      entryPoints:
+        - websecure
+      service: radarr
+      tls:
+        certResolver: letsencrypt
+
+    sonarr:
+      rule: "Host(`sonarr.khathepham.com`)"
+      entryPoints:
+        - websecure
+      service: sonarr
+      tls:
+        certResolver: letsencrypt
+
+    prowlarr:
+      rule: "Host(`prowlarr.khathepham.com`)"
+      entryPoints:
+        - websecure
+      service: prowlarr
+      tls:
+        certResolver: letsencrypt
+
+    seerr:
+      rule: "Host(`seerr.khathepham.com`)"
+      entryPoints:
+        - websecure
+      service: seerr
+      tls:
+        certResolver: letsencrypt
+
+    qbittorrent:
+      rule: "Host(`qbit.khathepham.com`)"
+      entryPoints:
+        - websecure
+      service: qbittorrent
+      tls:
+        certResolver: letsencrypt
+
+  services:
+    jellyfin:
+      loadBalancer:
+        servers:
+          - url: "http://rumi:8096"
+
+    radarr:
+      loadBalancer:
+        servers:
+          - url: "http://rumi:7878"
+
+    sonarr:
+      loadBalancer:
+        servers:
+          - url: "http://rumi:8989"
+
+    prowlarr:
+      loadBalancer:
+        servers:
+          - url: "http://rumi:9696"
+
+    seerr:
+      loadBalancer:
+        servers:
+          - url: "http://rumi:5055"
+
+    qbittorrent:
+      loadBalancer:
+        servers:
+          - url: "http://rumi:8080"

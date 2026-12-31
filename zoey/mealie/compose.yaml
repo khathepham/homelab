@@ -1,14 +1,19 @@
+networks:
+  proxy:
+    external: true
+
 services:
   mealie:
-    image: ghcr.io/mealie-recipes/mealie:v3.33.0 # 
+    image: ghcr.io/mealie-recipes/mealie:v3.33.0
     container_name: mealie
     restart: unless-stopped
-    ports:
-        - "9925:9000" # 
+    networks:
+      - default
+      - proxy
     deploy:
       resources:
         limits:
-          memory: 1000M # 
+          memory: 1000M
     volumes:
       - mealie-data:/app/data/
     env_file:
@@ -23,6 +28,12 @@ services:
       timeout: 5s
       retries: 3
       start_period: 30s
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.mealie.rule=Host(`mealie.khathepham.com`)"
+      - "traefik.http.routers.mealie.entrypoints=websecure"
+      - "traefik.http.routers.mealie.tls.certresolver=letsencrypt"
+      - "traefik.http.services.mealie.loadbalancer.server.port=9000"
 
   postgres:
     container_name: postgres

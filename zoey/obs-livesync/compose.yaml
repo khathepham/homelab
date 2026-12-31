@@ -1,3 +1,7 @@
+networks:
+  proxy:
+    external: true
+
 services:
   couchdb:
     image: couchdb:3.5.4
@@ -6,13 +10,11 @@ services:
     env_file:
       - path: ${INFISICAL_ENV_FILE:-.env}
         required: false
+    networks:
+      - proxy
     volumes:
       - ${DATA_DIR}/livesync/couchdb-data:/opt/couchdb/data
       - ${DATA_DIR}/livesync/couchdb-etc:/opt/couchdb/etc/local.d
-
-
-    ports:
-      - 5984:5984
     restart: unless-stopped
     healthcheck:
       test: curl -f http://localhost:5984/_up || exit 1
@@ -20,3 +22,9 @@ services:
       timeout: 5s
       retries: 3
       start_period: 15s
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.livesync.rule=Host(`livesync.khathepham.com`)"
+      - "traefik.http.routers.livesync.entrypoints=websecure"
+      - "traefik.http.routers.livesync.tls.certresolver=letsencrypt"
+      - "traefik.http.services.livesync.loadbalancer.server.port=5984"

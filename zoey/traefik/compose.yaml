@@ -1,0 +1,38 @@
+networks:
+  proxy:
+    name: proxy
+
+services:
+  traefik:
+    image: traefik:v3.4
+    container_name: traefik
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    networks:
+      - proxy
+    environment:
+      PORKBUN_SECRET_API_KEY: ${PORKBUN_SECRET_API_KEY}
+      PORKBUN_API_KEY: ${PORKBUN_API_KEY}
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - ./traefik.yaml:/etc/traefik/traefik.yaml:ro
+      - ./dynamic:/etc/traefik/dynamic:ro
+      - traefik_certs:/letsencrypt
+    healthcheck:
+      test: traefik healthcheck --ping
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    labels:
+      - "traefik.enable=true"
+      # Traefik dashboard (optional, access at traefik.yourdomain.com)
+      # - "traefik.http.routers.dashboard.rule=Host(`traefik.yourdomain.com`)"
+      # - "traefik.http.routers.dashboard.entrypoints=websecure"
+      # - "traefik.http.routers.dashboard.tls.certresolver=letsencrypt"
+      # - "traefik.http.routers.dashboard.service=api@internal"
+
+volumes:
+  traefik_certs:

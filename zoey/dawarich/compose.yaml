@@ -1,5 +1,7 @@
 networks:
   dawarich:
+  proxy:
+    external: true
 
 services:
   dawarich_redis:
@@ -20,7 +22,6 @@ services:
 
   dawarich_db:
     image: postgis/postgis:17-3.5-alpine
-    # image: imresamu/postgis:17-3.5-alpine # If you're on ARM architecture, use this image instead
     shm_size: 1G
     container_name: dawarich_db
     volumes:
@@ -39,7 +40,6 @@ services:
       retries: 5
       start_period: 30s
       timeout: 10s
-    # command: postgres -c config_file=/etc/postgresql/postgresql.conf # Use custom config, uncomment if you want to use a custom config
 
   dawarich_app:
     image: freikin/dawarich:1.26.6
@@ -51,9 +51,7 @@ services:
       - /home/khathepham/data/dawarich/db_data:/dawarich_db_data
     networks:
       - dawarich
-    ports:
-      - "${DAWARICH_APP_PORT:-3000}:3000"
-      # - "${PROMETHEUS_PORT:-9394}:9394" # Prometheus exporter, uncomment if needed
+      - proxy
     stdin_open: true
     tty: true
     entrypoint: web-entrypoint.sh
@@ -97,6 +95,12 @@ services:
         limits:
           cpus: ${APP_CPU_LIMIT:-0.50}
           memory: ${APP_MEMORY_LIMIT:-4G}
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.dawarich.rule=Host(`dawarich.khathepham.com`)"
+      - "traefik.http.routers.dawarich.entrypoints=websecure"
+      - "traefik.http.routers.dawarich.tls.certresolver=letsencrypt"
+      - "traefik.http.services.dawarich.loadbalancer.server.port=3000"
 
   dawarich_sidekiq:
     image: freikin/dawarich:1.26.6
