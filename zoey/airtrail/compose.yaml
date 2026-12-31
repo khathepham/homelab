@@ -5,7 +5,7 @@ networks:
 services:
   db:
     container_name: airtrail_db
-    image: postgres:16-alpine
+    image: postgres:19-alpine
     restart: always
     env_file:
       - path: ${INFISICAL_ENV_FILE:-.env}

@@ -38,7 +38,7 @@ services:
       - "traefik.http.services.open-archiver.loadbalancer.server.port=3000"
 
   postgres:
-    image: postgres:17-alpine
+    image: postgres:19-alpine
     container_name: open-archiver-postgres
     restart: unless-stopped
     environment:
