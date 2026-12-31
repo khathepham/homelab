@@ -40,10 +40,3 @@ runs:
         command_timeout: 30m
         script: cd ~/homelab && bash scripts/compose-up.sh "$(dirname '${{ inputs.compose-path }}')" --pull always
 
-    - name: Prune old Docker images
-      uses: appleboy/ssh-action@v1
-      with:
-        host: ${{ inputs.host }}
-        username: ${{ inputs.username }}
-        key: ${{ inputs.ssh-key }}
-        script: docker image prune -a --filter "until=168h" -f
