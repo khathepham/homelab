@@ -28,10 +28,14 @@ services:
   loki:
     image: grafana/loki:3.7.11
     command: -config.file=/etc/loki/loki-config.yaml
+    ports:
+      - "3100:3100"
     volumes:
       - ./loki-config.yaml:/etc/loki/loki-config.yaml:ro
       - loki_data:/loki
     restart: unless-stopped
+    logging:
+      driver: json-file
     healthcheck:
       test: wget -qO- http://localhost:3100/ready || exit 1
       interval: 30s
