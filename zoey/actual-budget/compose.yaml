@@ -21,7 +21,7 @@ services:
       - ${DATA_DIR}/actual-budget:/data
     restart: unless-stopped
     healthcheck:
-      test: curl -f http://localhost:5006/health || exit 1
+      test: ["CMD-SHELL", "wget -qO /dev/null http://localhost:5006/health || exit 1"]
       interval: 30s
       timeout: 5s
       retries: 3
