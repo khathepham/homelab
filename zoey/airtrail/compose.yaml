@@ -1,0 +1,39 @@
+services:
+  db:
+    container_name: airtrail_db
+    image: postgres:16-alpine
+    restart: always
+    env_file:
+      - path: ${INFISICAL_ENV_FILE:-.env}
+        required: false
+    environment:
+      POSTGRES_DB: ${DB_DATABASE_NAME}
+      POSTGRES_USER: ${DB_USERNAME}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - ${DATA_DIR}/airtrail/db_data:/var/lib/postgresql/data
+      - db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U ${DB_USERNAME} -d ${DB_DATABASE_NAME}']
+      interval: 5s
+      timeout: 5s
+      retries: 5
+  airtrail:
+    container_name: airtrail
+    image: johly/airtrail:latest
+    restart: always
+    env_file:
+      - .env
+    ports:
+      - 3000:3000
+    volumes:
+      # Required for file uploads (e.g., airline icons)
+      # The path to the right of the colon needs to match UPLOAD_LOCATION in your .env file
+      # AirTrail gives it to PUID:PGID (1000:1000 by default) on every start
+      - ${DATA_DIR}/aitrail/uploads:/app/uploads
+
+      # To keep uploads in a folder on the host instead, use a bind mount, such as:
+      # - ./data/uploads:/app/uploads
+    depends_on:
+      db:
+        condition: service_healthy
