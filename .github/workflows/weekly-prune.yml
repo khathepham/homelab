@@ -1,0 +1,29 @@
+name: Weekly Docker Prune
+
+on:
+  schedule:
+    - cron: '0 6 * * 0'
+  workflow_dispatch:
+
+jobs:
+  prune:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        host: [zoey, rumi]
+    name: "prune: ${{ matrix.host }}"
+    steps:
+      - name: Connect to Tailscale
+        uses: tailscale/github-action@v4
+        with:
+          oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+          oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
+          tags: tag:ci
+      - name: Prune old Docker images
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ matrix.host == 'zoey' && secrets.ZOEY_HOST || secrets.RUMI_HOST }}
+          username: khathepham
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          script: docker image prune -a --filter "until=168h" -f

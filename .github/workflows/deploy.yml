@@ -122,30 +122,3 @@ jobs:
           ts-oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
           ts-oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
           compose-path: ${{ matrix.stack.host }}/${{ matrix.stack.service }}/compose.yaml
-
-  prune:
-    needs: [detect-changes, deploy]
-    if: always() && needs.detect-changes.outputs.has_changes == 'true'
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        host: ${{ fromJSON(needs.detect-changes.outputs.hosts) }}
-    name: "prune: ${{ matrix.host }}"
-    concurrency:
-      group: prune-${{ matrix.host }}
-      cancel-in-progress: false
-    steps:
-      - name: Connect to Tailscale
-        uses: tailscale/github-action@v4
-        with:
-          oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
-          oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
-          tags: tag:ci
-      - name: Prune old Docker images
-        uses: appleboy/ssh-action@v1
-        with:
-          host: ${{ matrix.host == 'zoey' && secrets.ZOEY_HOST || secrets.RUMI_HOST }}
-          username: khathepham
-          key: ${{ secrets.SSH_PRIVATE_KEY }}
-          script: docker image prune -a --filter "until=168h" -f
