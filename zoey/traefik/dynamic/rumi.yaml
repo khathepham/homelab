@@ -52,29 +52,29 @@ http:
     jellyfin:
       loadBalancer:
         servers:
-          - url: "http://RUMI_IP:8096"
+          - url: "http://rumi:8096"
 
     radarr:
       loadBalancer:
         servers:
-          - url: "http://RUMI_IP:7878"
+          - url: "http://rumi:7878"
 
     sonarr:
       loadBalancer:
         servers:
-          - url: "http://RUMI_IP:8989"
+          - url: "http://rumi:8989"
 
     prowlarr:
       loadBalancer:
         servers:
-          - url: "http://RUMI_IP:9696"
+          - url: "http://rumi:9696"
 
     seerr:
       loadBalancer:
         servers:
-          - url: "http://RUMI_IP:5055"
+          - url: "http://rumi:5055"
 
     qbittorrent:
       loadBalancer:
         servers:
-          - url: "http://RUMI_IP:8080"
+          - url: "http://rumi:8080"
