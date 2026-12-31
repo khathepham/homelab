@@ -23,7 +23,7 @@ services:
       - default
       - proxy
     volumes:
-      - ${UPLOAD_LOCATION}:/data
+      - ${UPLOAD_LOCATION:-/tmp/immich-uploads}:/data
       - /etc/localtime:/etc/localtime:ro
       - ./immich/cache:/cache
     env_file:
@@ -73,7 +73,7 @@ services:
       POSTGRES_INITDB_ARGS: '--data-checksums'
       DB_STORAGE_TYPE: 'HDD'
     volumes:
-      - ${DB_DATA_LOCATION}:/var/lib/postgresql/data
+      - ${DB_DATA_LOCATION:-/tmp/immich-db}:/var/lib/postgresql/data
     shm_size: 128mb
     restart: always
     user: "${UID}:${GID}"
