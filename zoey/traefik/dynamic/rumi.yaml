@@ -8,29 +8,45 @@ http:
       tls:
         certResolver: letsencrypt
 
-    # radarr:
-    #   rule: "Host(`radarr.yourdomain.com`)"
-    #   entryPoints:
-    #     - websecure
-    #   service: radarr
-    #   tls:
-    #     certResolver: letsencrypt
+    radarr:
+      rule: "Host(`radarr.khathepham.com`)"
+      entryPoints:
+        - websecure
+      service: radarr
+      tls:
+        certResolver: letsencrypt
 
-    # sonarr:
-    #   rule: "Host(`sonarr.yourdomain.com`)"
-    #   entryPoints:
-    #     - websecure
-    #   service: sonarr
-    #   tls:
-    #     certResolver: letsencrypt
+    sonarr:
+      rule: "Host(`sonarr.khathepham.com`)"
+      entryPoints:
+        - websecure
+      service: sonarr
+      tls:
+        certResolver: letsencrypt
 
-    # seerr:
-    #   rule: "Host(`seerr.yourdomain.com`)"
-    #   entryPoints:
-    #     - websecure
-    #   service: seerr
-    #   tls:
-    #     certResolver: letsencrypt
+    prowlarr:
+      rule: "Host(`prowlarr.khathepham.com`)"
+      entryPoints:
+        - websecure
+      service: prowlarr
+      tls:
+        certResolver: letsencrypt
+
+    seerr:
+      rule: "Host(`seerr.khathepham.com`)"
+      entryPoints:
+        - websecure
+      service: seerr
+      tls:
+        certResolver: letsencrypt
+
+    qbittorrent:
+      rule: "Host(`qbit.khathepham.com`)"
+      entryPoints:
+        - websecure
+      service: qbittorrent
+      tls:
+        certResolver: letsencrypt
 
   services:
     jellyfin:
@@ -38,17 +54,27 @@ http:
         servers:
           - url: "http://RUMI_IP:8096"
 
-    # radarr:
-    #   loadBalancer:
-    #     servers:
-    #       - url: "http://RUMI_IP:7878"
+    radarr:
+      loadBalancer:
+        servers:
+          - url: "http://RUMI_IP:7878"
 
-    # sonarr:
-    #   loadBalancer:
-    #     servers:
-    #       - url: "http://RUMI_IP:8989"
+    sonarr:
+      loadBalancer:
+        servers:
+          - url: "http://RUMI_IP:8989"
 
-    # seerr:
-    #   loadBalancer:
-    #     servers:
-    #       - url: "http://RUMI_IP:5055"
+    prowlarr:
+      loadBalancer:
+        servers:
+          - url: "http://RUMI_IP:9696"
+
+    seerr:
+      loadBalancer:
+        servers:
+          - url: "http://RUMI_IP:5055"
+
+    qbittorrent:
+      loadBalancer:
+        servers:
+          - url: "http://RUMI_IP:8080"

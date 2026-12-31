@@ -3,6 +3,11 @@
 # Repo : https://github.com/InvoiceShelf/docker
 #-------------------------------------------
 
+networks:
+  invoiceshelf:
+  proxy:
+    external: true
+
 services:
   database:
     container_name: invoiceshelf-pgsql
@@ -43,10 +48,9 @@ services:
     volumes:
       - ${DATA_DIR}/invoiceshelf-cusec/storage:/var/www/html/storage/
       - ${DATA_DIR}/invoiceshelf-cusec/modules:/var/www/html/Modules/
-    ports:
-      - "${PUBLIC_PORT}:8080"
     networks:
       - invoiceshelf
+      - proxy
     restart: unless-stopped
     depends_on:
       database:
@@ -57,6 +61,9 @@ services:
       timeout: 5s
       retries: 3
       start_period: 30s
-
-networks:
-  invoiceshelf:
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.invoiceshelf.rule=Host(`invoiceshelf.khathepham.com`)"
+      - "traefik.http.routers.invoiceshelf.entrypoints=websecure"
+      - "traefik.http.routers.invoiceshelf.tls.certresolver=letsencrypt"
+      - "traefik.http.services.invoiceshelf.loadbalancer.server.port=8080"

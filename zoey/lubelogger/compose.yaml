@@ -1,14 +1,16 @@
+networks:
+  proxy:
+    external: true
+
 services:
   app:
     image: ghcr.io/hargata/lubelogger:v1.7.7
     restart: unless-stopped
-    # volumes used to keep data persistent
+    networks:
+      - proxy
     volumes:
       - ${DATA_DIR}/lubelogger/lubelogger_data:/App/data
       - ${DATA_DIR}/lubelogger/lubelogger_keys:/root/.aspnet/DataProtection-Keys
-    # expose port and/or use serving via traefik
-    ports:
-      - 8158:8080
     env_file:
       - path: ${INFISICAL_ENV_FILE:-.env}
         required: false
@@ -18,3 +20,9 @@ services:
       timeout: 5s
       retries: 3
       start_period: 15s
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.lubelogger.rule=Host(`lubelogger.khathepham.com`)"
+      - "traefik.http.routers.lubelogger.entrypoints=websecure"
+      - "traefik.http.routers.lubelogger.tls.certresolver=letsencrypt"
+      - "traefik.http.services.lubelogger.loadbalancer.server.port=8080"

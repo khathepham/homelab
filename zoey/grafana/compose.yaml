@@ -1,10 +1,15 @@
+networks:
+  proxy:
+    external: true
+
 services:
   grafana:
     image: grafana/grafana-oss:13.0.2
     container_name: grafana
     restart: unless-stopped
-    ports:
-      - '3000:3000'
+    networks:
+      - default
+      - proxy
     volumes:
       - grafana_volume:/var/lib/grafana
     healthcheck:
@@ -13,11 +18,15 @@ services:
       timeout: 5s
       retries: 3
       start_period: 30s
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.grafana.rule=Host(`grafana.khathepham.com`)"
+      - "traefik.http.routers.grafana.entrypoints=websecure"
+      - "traefik.http.routers.grafana.tls.certresolver=letsencrypt"
+      - "traefik.http.services.grafana.loadbalancer.server.port=3000"
 
   loki:
     image: grafana/loki:3.7.11
-    ports:
-      - "3100:3100"
     command: -config.file=/etc/loki/loki-config.yaml
     volumes:
       - ./loki-config.yaml:/etc/loki/loki-config.yaml:ro

@@ -1,7 +1,14 @@
+networks:
+  proxy:
+    external: true
+
 services:
   foundry:
     image: felddy/foundryvtt:14.371.2
     hostname: my_foundry_host
+    networks:
+      - default
+      - proxy
     volumes:
       - ${DATA_DIR}/foundryvtt/foundrydata:/data
     env_file:
@@ -9,11 +16,6 @@ services:
         required: false
     environment:
       - FOUNDRY_MINIFY_STATIC_FILES=true
-      
-    ports:
-      - target: 30000
-        published: 30000
-        protocol: tcp
     restart: unless-stopped
     healthcheck:
       test: curl -f http://localhost:30000 || exit 1
@@ -21,12 +23,19 @@ services:
       timeout: 5s
       retries: 3
       start_period: 30s
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.foundry.rule=Host(`foundry.khathepham.com`)"
+      - "traefik.http.routers.foundry.entrypoints=websecure"
+      - "traefik.http.routers.foundry.tls.certresolver=letsencrypt"
+      - "traefik.http.services.foundry.loadbalancer.server.port=30000"
 
   filebrowser:
     image: hurlenko/filebrowser:v2.63.23
     user: "1000:1000"
-    ports:
-      - 8080:8080
+    networks:
+      - default
+      - proxy
     volumes:
       - ${DATA_DIR}/foundryvtt/foundrydata:/data
       - ${DATA_DIR}/foundryvtt/fileserver-config:/config
@@ -39,3 +48,9 @@ services:
       timeout: 5s
       retries: 3
       start_period: 15s
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.filebrowser.rule=Host(`filebrowser.khathepham.com`)"
+      - "traefik.http.routers.filebrowser.entrypoints=websecure"
+      - "traefik.http.routers.filebrowser.tls.certresolver=letsencrypt"
+      - "traefik.http.services.filebrowser.loadbalancer.server.port=8080"

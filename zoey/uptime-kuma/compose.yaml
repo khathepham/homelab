@@ -1,15 +1,25 @@
+networks:
+  proxy:
+    external: true
+
 services:
-    uptime-kuma:
-        image: 'louislam/uptime-kuma:2.5.14'
-        container_name: uptime-kuma
-        volumes:
-            - '${DATA_DIR}/uptime-kuma:/app/data'
-        ports:
-            - '3001:3001'
-        restart: always
-        healthcheck:
-            test: curl -f http://localhost:3001/api/status-page/heartbeat || exit 1
-            interval: 30s
-            timeout: 5s
-            retries: 3
-            start_period: 30s
+  uptime-kuma:
+    image: 'louislam/uptime-kuma:2.5.14'
+    container_name: uptime-kuma
+    networks:
+      - proxy
+    volumes:
+      - '${DATA_DIR}/uptime-kuma:/app/data'
+    restart: always
+    healthcheck:
+      test: curl -f http://localhost:3001/api/status-page/heartbeat || exit 1
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.uptime-kuma.rule=Host(`status.khathepham.com`)"
+      - "traefik.http.routers.uptime-kuma.entrypoints=websecure"
+      - "traefik.http.routers.uptime-kuma.tls.certresolver=letsencrypt"
+      - "traefik.http.services.uptime-kuma.loadbalancer.server.port=3001"
