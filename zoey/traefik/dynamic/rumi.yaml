@@ -1,0 +1,54 @@
+http:
+  routers:
+    jellyfin:
+      rule: "Host(`jellyfin.khathepham.com`)"
+      entryPoints:
+        - websecure
+      service: jellyfin
+      tls:
+        certResolver: letsencrypt
+
+    # radarr:
+    #   rule: "Host(`radarr.yourdomain.com`)"
+    #   entryPoints:
+    #     - websecure
+    #   service: radarr
+    #   tls:
+    #     certResolver: letsencrypt
+
+    # sonarr:
+    #   rule: "Host(`sonarr.yourdomain.com`)"
+    #   entryPoints:
+    #     - websecure
+    #   service: sonarr
+    #   tls:
+    #     certResolver: letsencrypt
+
+    # seerr:
+    #   rule: "Host(`seerr.yourdomain.com`)"
+    #   entryPoints:
+    #     - websecure
+    #   service: seerr
+    #   tls:
+    #     certResolver: letsencrypt
+
+  services:
+    jellyfin:
+      loadBalancer:
+        servers:
+          - url: "http://RUMI_IP:8096"
+
+    # radarr:
+    #   loadBalancer:
+    #     servers:
+    #       - url: "http://RUMI_IP:7878"
+
+    # sonarr:
+    #   loadBalancer:
+    #     servers:
+    #       - url: "http://RUMI_IP:8989"
+
+    # seerr:
+    #   loadBalancer:
+    #     servers:
+    #       - url: "http://RUMI_IP:5055"
