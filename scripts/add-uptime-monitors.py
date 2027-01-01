@@ -27,12 +27,12 @@ MONITORS = [
     # Zoey services (via Traefik)
     {"name": "Actual Budget",    "url": "https://actual.khathepham.com/health"},
     {"name": "ActualTap",        "url": "https://actualtap.khathepham.com"},
-    {"name": "Actual MCP",       "url": "https://actual-mcp.khathepham.com"},
+    {"name": "Actual MCP",       "url": "https://actual-mcp.khathepham.com/health"},
     {"name": "Grafana",          "url": "https://grafana.khathepham.com/api/health"},
     {"name": "Foundry VTT",      "url": "https://foundry.khathepham.com"},
     {"name": "Filebrowser",      "url": "https://filebrowser.khathepham.com/health"},
     {"name": "Immich",           "url": "https://immich.khathepham.com/api/server/ping"},
-    {"name": "Open Archiver",    "url": "https://archiver.khathepham.com/api/health"},
+    {"name": "Open Archiver",    "url": "https://archiver.khathepham.com"},
     {"name": "Photon API",       "url": "https://photonapi.khathepham.com/api?q=test"},
     {"name": "LubeLogger",       "url": "https://lubelogger.khathepham.com"},
     {"name": "Uptime Kuma",      "url": "https://status.khathepham.com/api/status-page/heartbeat"},
@@ -49,6 +49,8 @@ MONITORS = [
     {"name": "Prowlarr",         "url": "https://prowlarr.khathepham.com"},
     {"name": "Seerr",            "url": "https://seerr.khathepham.com"},
     {"name": "qBittorrent",      "url": "https://qbit.khathepham.com"},
+    {"name": "Radicale",         "url": "https://radicale.khathepham.com"},
+    {"name": "Home Assistant",   "url": "https://homeassistant.khathepham.com"},
 ]
 
 

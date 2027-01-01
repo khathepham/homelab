@@ -28,7 +28,9 @@ services:
       retries: 3
       start_period: 15s
     labels:
-      - "traefik.enable=true"
+      # Keep disabled unless a router is defined below; otherwise Traefik
+      # auto-creates Host(`traefik-traefik`) and spams failed ACME requests.
+      - "traefik.enable=false"
       # Traefik dashboard (optional, access at traefik.yourdomain.com)
       # - "traefik.http.routers.dashboard.rule=Host(`traefik.yourdomain.com`)"
       # - "traefik.http.routers.dashboard.entrypoints=websecure"

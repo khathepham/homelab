@@ -21,14 +21,14 @@ services:
       - ${DATA_DIR}/actual-budget:/data
     restart: unless-stopped
     healthcheck:
-      test: ["CMD-SHELL", "wget -qO /dev/null http://localhost:5006/health || exit 1"]
+      test: ["CMD", "node", "-e", "fetch('http://localhost:5006/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
       interval: 30s
       timeout: 5s
       retries: 3
       start_period: 15s
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.actual.rule=Host(`actual.khathepham.com`)"
+      - "traefik.http.routers.actual.rule=Host(`budget.khathepham.com`)"
       - "traefik.http.routers.actual.entrypoints=websecure"
       - "traefik.http.routers.actual.tls.certresolver=letsencrypt"
       - "traefik.http.services.actual.loadbalancer.server.port=5006"

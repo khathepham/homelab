@@ -1,0 +1,37 @@
+# Parallel OIDC test instance of actual-mcp-server.
+# Isolated from the production actual-budget stack: own container, own data dir,
+# own port (3601). Safe to `docker compose down` / delete with no impact on the
+# working bearer-token instance (actual-mcp-server, port 3600).
+services:
+  actual-mcp-test:
+    image: ghcr.io/agigante80/actual-mcp-server:0.7.11
+    container_name: actual-mcp-test
+    restart: unless-stopped
+    ports:
+      - "3601:3601"
+    volumes:
+      - ${DATA_DIR}/actual-mcp-test/mcp-data:/app/data
+      - ${DATA_DIR}/actual-mcp-test/mcp-logs:/app/logs
+    environment:
+      # Actual connection (reuses the working public URL + creds from .env)
+      - ACTUAL_SERVER_URL=${ACTUAL_SERVER_URL}
+      - ACTUAL_PASSWORD=${ACTUAL_SERVER_PASSWORD}
+      - ACTUAL_BUDGET_SYNC_ID=${ACTUAL_SYNC_ID}
+      - BUDGET_DEFAULT_NAME=USA
+      # MCP bridge
+      - MCP_BRIDGE_DATA_DIR=/app/data
+      - MCP_BRIDGE_PORT=3601
+      - MCP_BRIDGE_BIND_HOST=0.0.0.0
+      - MCP_BRIDGE_LOG_LEVEL=debug
+      - MCP_BRIDGE_STORE_LOGS=true
+      - MCP_BRIDGE_LOG_DIR=/app/logs
+      - MAX_CONCURRENT_SESSIONS=15
+      # --- OIDC auth (Auth0 test tenant) ---
+      - AUTH_PROVIDER=oidc
+      - OIDC_ISSUER=https://dev-tdntctz23lwiyflt.us.auth0.com/
+      - OIDC_RESOURCE=https://actual-mcp.khathepham.com
+      # Claude normalizes the resource to the origin (trailing slash), so Auth0
+      # mints aud=https://actual-mcp.khathepham.com/ — accept that form too.
+      - OIDC_ACCEPTED_AUDIENCES=https://actual-mcp.khathepham.com/
+      - TZ=America/Toronto
+      - NODE_ENV=production
