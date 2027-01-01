@@ -4,7 +4,7 @@
 # working bearer-token instance (actual-mcp-server, port 3600).
 services:
   actual-mcp-test:
-    image: ghcr.io/agigante80/actual-mcp-server:0.7.11
+    image: ghcr.io/agigante80/actual-mcp-server:0.47.2
     container_name: actual-mcp-test
     restart: unless-stopped
     ports:
