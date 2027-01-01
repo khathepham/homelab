@@ -1,0 +1,15 @@
+http:
+  routers:
+    radicale:
+      rule: "Host(`radicale.khathepham.com`)"
+      entryPoints:
+        - websecure
+      service: radicale
+      tls:
+        certResolver: letsencrypt
+
+  services:
+    radicale:
+      loadBalancer:
+        servers:
+          - url: "http://192.168.1.102:5232"
