@@ -1,0 +1,18 @@
+services:
+  sillytavern:
+    image: ghcr.io/sillytavern/sillytavern:latest
+    container_name: sillytavern
+    ports:
+      - "28000:8000"
+    environment:
+      - TZ=America/New_York
+    env_file:
+      - path: ${INFISICAL_ENV_FILE:-.env}
+        required: false
+    volumes:
+      - ${DATA_DIR}/sillytavern/config:/home/node/app/config
+      - ${DATA_DIR}/sillytavern/data:/home/node/app/data
+      - ${DATA_DIR}/sillytavern/plugins:/home/node/app/plugins
+      - ${DATA_DIR}/sillytavern/extensions:/home/node/app/public/scripts/extensions/third-party
+
+    restart: unless-stopped

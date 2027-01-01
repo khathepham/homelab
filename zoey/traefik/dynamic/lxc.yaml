@@ -1,0 +1,30 @@
+http:
+  routers:
+    radicale:
+      rule: "Host(`radicale.khathepham.com`)"
+      entryPoints:
+        - websecure
+      service: radicale
+      tls:
+        certResolver: letsencrypt
+
+    homeassistant:
+      rule: "Host(`homeassistant.khathepham.com`)"
+      entryPoints:
+        - websecure
+      service: homeassistant
+      tls:
+        certResolver: letsencrypt
+
+  services:
+    radicale:
+      loadBalancer:
+        servers:
+          - url: "http://192.168.1.235:5232"
+
+    homeassistant:
+      # homeassistant.local (mDNS) can't be resolved from inside Docker, so use its IP.
+      # Give it a DHCP reservation so this doesn't drift.
+      loadBalancer:
+        servers:
+          - url: "http://192.168.1.18:8123"

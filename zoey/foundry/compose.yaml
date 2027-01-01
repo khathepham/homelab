@@ -50,7 +50,7 @@ services:
       start_period: 15s
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.filebrowser.rule=Host(`filebrowser.khathepham.com`)"
+      - "traefik.http.routers.filebrowser.rule=Host(`foundryfs.khathepham.com`)"
       - "traefik.http.routers.filebrowser.entrypoints=websecure"
       - "traefik.http.routers.filebrowser.tls.certresolver=letsencrypt"
       - "traefik.http.services.filebrowser.loadbalancer.server.port=8080"

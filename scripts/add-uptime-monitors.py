@@ -11,6 +11,7 @@ Prompts for Uptime Kuma credentials at runtime.
 """
 
 import getpass
+import json
 import sys
 
 try:
@@ -20,18 +21,18 @@ except ImportError:
     sys.exit(1)
 
 
-UPTIME_KUMA_URL = "http://localhost:3001"
+UPTIME_KUMA_URL = "https://status.khathepham.com"
 
 MONITORS = [
     # Zoey services (via Traefik)
     {"name": "Actual Budget",    "url": "https://actual.khathepham.com/health"},
     {"name": "ActualTap",        "url": "https://actualtap.khathepham.com"},
-    {"name": "Actual MCP",       "url": "https://actual-mcp.khathepham.com"},
+    {"name": "Actual MCP",       "url": "https://actual-mcp.khathepham.com/health"},
     {"name": "Grafana",          "url": "https://grafana.khathepham.com/api/health"},
     {"name": "Foundry VTT",      "url": "https://foundry.khathepham.com"},
     {"name": "Filebrowser",      "url": "https://filebrowser.khathepham.com/health"},
     {"name": "Immich",           "url": "https://immich.khathepham.com/api/server/ping"},
-    {"name": "Open Archiver",    "url": "https://archiver.khathepham.com/api/health"},
+    {"name": "Open Archiver",    "url": "https://archiver.khathepham.com"},
     {"name": "Photon API",       "url": "https://photonapi.khathepham.com/api?q=test"},
     {"name": "LubeLogger",       "url": "https://lubelogger.khathepham.com"},
     {"name": "Uptime Kuma",      "url": "https://status.khathepham.com/api/status-page/heartbeat"},
@@ -48,10 +49,27 @@ MONITORS = [
     {"name": "Prowlarr",         "url": "https://prowlarr.khathepham.com"},
     {"name": "Seerr",            "url": "https://seerr.khathepham.com"},
     {"name": "qBittorrent",      "url": "https://qbit.khathepham.com"},
-
-    # Infrastructure
-    {"name": "Traefik",          "url": "https://traefik.khathepham.com", "skip_if_no_dashboard": True},
+    {"name": "Radicale",         "url": "https://radicale.khathepham.com"},
+    {"name": "Home Assistant",   "url": "https://homeassistant.khathepham.com"},
 ]
+
+
+def _add_monitor_raw(api, **kwargs):
+    """Bypass the library's _build_monitor_data to pass fields it doesn't know about."""
+    data = {
+        "type": kwargs.get("type", "http"),
+        "name": kwargs["name"],
+        "url": kwargs["url"],
+        "interval": kwargs.get("interval", 60),
+        "retryInterval": kwargs.get("retryInterval", 30),
+        "maxretries": kwargs.get("maxretries", 3),
+        "accepted_statuscodes": kwargs.get("accepted_statuscodes", ["200-299"]),
+        "conditions": kwargs.get("conditions", []),
+    }
+    r = api.sio.call("add", data)
+    if isinstance(r, dict) and not r.get("ok"):
+        raise Exception(r.get("msg", "unknown error"))
+    return r
 
 
 def main():
@@ -72,9 +90,6 @@ def main():
     skipped = 0
 
     for monitor in MONITORS:
-        if monitor.get("skip_if_no_dashboard"):
-            continue
-
         url = monitor["url"]
         name = monitor["name"]
 
@@ -84,14 +99,16 @@ def main():
             continue
 
         try:
-            api.add_monitor(
-                type=MonitorType.HTTP,
+            _add_monitor_raw(
+                api,
+                type="http",
                 name=name,
                 url=url,
                 interval=60,
                 retryInterval=30,
                 maxretries=3,
                 accepted_statuscodes=["200-299"],
+                conditions=[],
             )
             print(f"  ADD   {name} — {url}")
             added += 1
