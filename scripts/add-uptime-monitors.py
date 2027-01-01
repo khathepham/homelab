@@ -11,6 +11,7 @@ Prompts for Uptime Kuma credentials at runtime.
 """
 
 import getpass
+import json
 import sys
 
 try:
@@ -48,10 +49,25 @@ MONITORS = [
     {"name": "Prowlarr",         "url": "https://prowlarr.khathepham.com"},
     {"name": "Seerr",            "url": "https://seerr.khathepham.com"},
     {"name": "qBittorrent",      "url": "https://qbit.khathepham.com"},
-
-    # Infrastructure
-    {"name": "Traefik",          "url": "https://traefik.khathepham.com", "skip_if_no_dashboard": True},
 ]
+
+
+def _add_monitor_raw(api, **kwargs):
+    """Bypass the library's _build_monitor_data to pass fields it doesn't know about."""
+    data = {
+        "type": kwargs.get("type", "http"),
+        "name": kwargs["name"],
+        "url": kwargs["url"],
+        "interval": kwargs.get("interval", 60),
+        "retryInterval": kwargs.get("retryInterval", 30),
+        "maxretries": kwargs.get("maxretries", 3),
+        "accepted_statuscodes": kwargs.get("accepted_statuscodes", ["200-299"]),
+        "conditions": kwargs.get("conditions", []),
+    }
+    r = api.sio.call("add", data)
+    if isinstance(r, dict) and not r.get("ok"):
+        raise Exception(r.get("msg", "unknown error"))
+    return r
 
 
 def main():
@@ -72,9 +88,6 @@ def main():
     skipped = 0
 
     for monitor in MONITORS:
-        if monitor.get("skip_if_no_dashboard"):
-            continue
-
         url = monitor["url"]
         name = monitor["name"]
 
@@ -84,8 +97,9 @@ def main():
             continue
 
         try:
-            api.add_monitor(
-                type=MonitorType.HTTP,
+            _add_monitor_raw(
+                api,
+                type="http",
                 name=name,
                 url=url,
                 interval=60,
