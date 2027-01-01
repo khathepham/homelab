@@ -20,7 +20,7 @@ except ImportError:
     sys.exit(1)
 
 
-UPTIME_KUMA_URL = "http://localhost:3001"
+UPTIME_KUMA_URL = "https://status.khathepham.com"
 
 MONITORS = [
     # Zoey services (via Traefik)
