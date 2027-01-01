@@ -92,6 +92,7 @@ def main():
                 retryInterval=30,
                 maxretries=3,
                 accepted_statuscodes=["200-299"],
+                conditions=[],
             )
             print(f"  ADD   {name} — {url}")
             added += 1
