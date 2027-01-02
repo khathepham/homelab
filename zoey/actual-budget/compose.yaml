@@ -35,7 +35,7 @@ services:
 
   actual-helpers:
     container_name: actual-helpers
-    image: ghcr.io/psybers/actual-helpers:latest@sha256:61d1c58f8540e458d6c35babf57ec18e471090f3ecaead6fc68ca230134bd862
+    image: ghcr.io/psybers/actual-helpers:latest@sha256:96c7d26e0aa2821b7dc066f9395e6040efb80590d6d8dfd52e190d1854481e30
     env_file:
       - path: ${INFISICAL_ENV_FILE:-.env}
         required: false
